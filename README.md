@@ -7,12 +7,12 @@
 Entry for the make.fun bounty
 [Fastest Bulk IBAN Checksum Validator in Node](https://make.fun/bounty/u-bryanphan-fastest-bulk-iban-checksum-validator-in-689658c9).
 
-`main.mjs` (pure Node, no dependencies) validates bulk IBAN candidates
+`main.ts` (pure Node, no dependencies) validates bulk IBAN candidates
 with the ISO 13616 mod-97 checksum. In grading mode it reads every
 `/input/<id>.in` (one candidate per line) and writes `/output/<id>.out`
 with `<CC> VALID` / `<CC> INVALID` per line (`XX INVALID` when fewer
 than 2 leading ASCII letters). With no `/input` files it reads stdin and
-writes stdout, so the public sample runs as `node main.mjs < sample.txt`.
+writes stdout, so the public sample runs as `node main.ts < sample.txt`.
 
 Spaces are stripped and letters uppercased first. An IBAN is valid iff
 its length is 15..34, it matches `/^[A-Z]{2}\d{2}[A-Z0-9]+$/`, and the

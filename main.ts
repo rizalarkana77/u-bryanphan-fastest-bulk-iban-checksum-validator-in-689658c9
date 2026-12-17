@@ -18,9 +18,17 @@
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 
 const scratch = new Uint8Array(40);
+// Prebuilt "<CC> VALID" / "<CC> INVALID" strings for all 676 country
+// codes, so the hot loop never allocates a result string.
+const RESULT: string[] = [];
+for (let a = 65; a <= 90; a++)
+  for (let b = 65; b <= 90; b++) {
+    const cc = String.fromCharCode(a, b);
+    RESULT.push(cc + ' INVALID', cc + ' VALID');
+  }
 
-function processBuffer(buf) {
-  const out = [];
+function processBuffer(buf: Buffer): string {
+  const out: string[] = [];
   const n = buf.length;
   let i = 0;
   while (i < n) {
@@ -44,7 +52,6 @@ function processBuffer(buf) {
       out.push('XX INVALID');
       continue;
     }
-    const cc = String.fromCharCode(c0, c1);
     let valid = !bad && len >= 15 && len <= 34 &&
       scratch[2] >= 48 && scratch[2] <= 57 &&
       scratch[3] >= 48 && scratch[3] <= 57;
@@ -60,12 +67,12 @@ function processBuffer(buf) {
       }
       valid = r === 1;
     }
-    out.push(valid ? cc + ' VALID' : cc + ' INVALID');
+    out.push(RESULT[((c0 - 65) * 26 + (c1 - 65)) * 2 + (valid ? 1 : 0)]);
   }
   return out.length ? out.join('\n') + '\n' : '';
 }
 
-let files = [];
+let files: string[] = [];
 try {
   files = readdirSync('/input').filter((f) => f.endsWith('.in'));
 } catch { /* no /input: local mode */ }
